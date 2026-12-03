@@ -1,0 +1,18 @@
+{
+  "name": "飞盘进化录 · UltimateOS",
+  "short_name": "飞盘训练",
+  "description": "16周飞盘Handler→Hybrid系统训练、防守专项、膝/腘绳肌防伤与睡眠恢复打卡助手",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230b1120'/%3E%3Ccircle cx='96' cy='96' r='62' fill='none' stroke='%2338bdf8' stroke-width='12'/%3E%3Ccircle cx='96' cy='96' r='34' fill='none' stroke='%2322c55e' stroke-width='8' stroke-dasharray='14 10'/%3E%3Ccircle cx='96' cy='96' r='10' fill='%2338bdf8'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

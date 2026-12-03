@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>飞盘进化录 · UltimateOS</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部状态栏 -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <span class="app-badge">ULTIMATE OS</span>
+        <h1 id="header-title">今日训练</h1>
+      </div>
+      <div class="top-bar-right">
+        <button id="btn-phase-pill" class="pill-btn" type="button" title="切换训练周次">
+          第 <span id="current-week-label">1</span> 周
+        </button>
+      </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <!-- TAB 1: 今日训练 -->
+      <section id="tab-today" class="tab-panel active">
+        <!-- 日期与星期选择条 -->
+        <div class="day-strip" id="day-strip"></div>
+
+        <!-- 晨起睡眠与身体状态打卡卡片 -->
+        <div class="card readiness-card" id="readiness-card">
+          <div class="card-header">
+            <div>
+              <h2>晨起恢复与防伤打卡</h2>
+              <p class="muted" id="today-date-str">今天</p>
+            </div>
+            <span class="status-pill" id="readiness-badge">待打卡</span>
+          </div>
+
+          <div class="readiness-grid">
+            <label class="field">
+              <span>入睡时间</span>
+              <input type="time" id="input-bedtime" value="23:15" />
+            </label>
+            <label class="field">
+              <span>起床时间</span>
+              <input type="time" id="input-waketime" value="07:00" />
+            </label>
+            <label class="field">
+              <span>睡眠质量 (1-5)</span>
+              <select id="input-sleep-quality">
+                <option value="5">5 - 极佳/深睡</option>
+                <option value="4" selected>4 - 良好</option>
+                <option value="3">3 - 一般/易醒</option>
+                <option value="2">2 - 较差</option>
+                <option value="1">1 - 极差/熬夜</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>晨起疲劳度 (1-5)</span>
+              <select id="input-fatigue">
+                <option value="1">1 - 精力充沛</option>
+                <option value="2" selected>2 - 轻微疲劳</option>
+                <option value="3">3 - 中等疲劳</option>
+                <option value="4">4 - 较累/酸痛</option>
+                <option value="5">5 - 极度疲惫</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-header">
+              <span>大腿后侧 / 膝盖紧绷酸痛度</span>
+              <strong id="hamstring-pain-val">1 / 10</strong>
+            </div>
+            <input type="range" id="input-hamstring-pain" min="0" max="10" value="1" />
+            <div class="slider-scale">
+              <span>0 无感</span>
+              <span>3 轻微紧绷</span>
+              <span>5+ 需保护</span>
+            </div>
+          </div>
+
+          <div class="readiness-advice" id="readiness-advice">
+            点击保存打卡，系统将结合睡眠时长与大腿后侧状态给出今日训练强度建议。
+          </div>
+
+          <button id="btn-save-checkin" class="btn-primary full-width" type="button">
+            保存今日恢复状态 (<span id="calc-sleep-hours">7.8</span>h)
+          </button>
+        </div>
+
+        <!-- 练前热身与练后拉伸向导 -->
+        <div class="card stretch-card">
+          <div class="card-header">
+            <div>
+              <h2>热身与拉伸向导</h2>
+              <p class="muted">不会拉伸？跟着计时卡片做即可</p>
+            </div>
+            <div class="seg-toggle">
+              <button type="button" class="seg-btn active" data-stretch-mode="warmup">练前激活</button>
+              <button type="button" class="seg-btn" data-stretch-mode="cooldown">练后拉伸</button>
+            </div>
+          </div>
+          <div id="stretch-list" class="stretch-list"></div>
+        </div>
+
+        <!-- 今日训练主清单 -->
+        <div class="workout-header">
+          <div>
+            <h2 id="workout-day-title">周一 · 下肢力量与膝/腘绳肌防伤</h2>
+            <p class="muted" id="workout-day-meta">早训 · 约 60 分钟</p>
+          </div>
+          <span class="progress-text" id="workout-progress-text">0/0 完成</span>
+        </div>
+
+        <div id="exercise-list" class="exercise-list"></div>
+
+        <!-- 今日饮食与塑形打卡 -->
+        <div class="card nutrition-card">
+          <div class="card-header">
+            <div>
+              <h2>今日饮食与塑形目标</h2>
+              <p class="muted" id="nutrition-macro-line">蛋白 130–145g · 碳水 340–380g</p>
+            </div>
+            <span class="status-pill green" id="nutrition-day-badge">训练日</span>
+          </div>
+          <p class="ex-cue" id="nutrition-tip"></p>
+          <div id="nutrition-checklist" class="nutrition-list"></div>
+        </div>
+
+        <!-- 训练后总结笔记 -->
+        <div class="card">
+          <div class="card-header">
+            <h2>今日训练感受 / 防守与传盘复盘</h2>
+          </div>
+          <textarea id="input-workout-notes" rows="3" placeholder="记录今天深蹲手感、大腿后侧反应、Mark防守脚步或传盘问题..."></textarea>
+          <button id="btn-save-notes" class="btn-secondary full-width" type="button" style="margin-top: 10px;">
+            保存今日笔记
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: 睡眠与恢复 -->
+      <section id="tab-sleep" class="tab-panel">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">近7天均睡</span>
+            <strong class="stat-value" id="sleep-avg-7d">-- h</strong>
+            <span class="stat-sub">目标 ≥ 7.5h</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">绿灯恢复天数</span>
+            <strong class="stat-value" id="sleep-green-days">0 天</strong>
+            <span class="stat-sub">近14天内</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>近14天睡眠时长趋势</h2>
+            <span class="muted">虚线 = 7.5h 及格线</span>
+          </div>
+          <div id="sleep-chart-container" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>历史恢复与状态日志</h2>
+          </div>
+          <div id="sleep-history-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 课表与防伤库 -->
+      <section id="tab-plan" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2>16周周期进度设置</h2>
+          </div>
+          <div class="phase-selector" id="phase-selector"></div>
+          <p class="muted" id="phase-description" style="margin-top: 10px;"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>心率区间参考（Max HR = 188 bpm）</h2>
+          </div>
+          <div class="hr-zones" id="hr-zones-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>新人防守（Defense First）核心要点</h2>
+          </div>
+          <ul class="bullet-list">
+            <li><strong>低重心 Mark（防持盘人）</strong>：双脚宽于肩，膝盖微屈，绝不交叉步；紧盯持盘人髋部/肩膀，用滑步封堵 Break 侧传球路线。</li>
+            <li><strong>盯人站位（Force Side）</strong>：站在进攻者强制出盘侧（Force 侧）外半身，迫使对方往边线或非优势侧跑。</li>
+            <li><strong>转髋追防（Open-Hip）</strong>：后退观察时若进攻者突然加速深切，立刻朝切入方向打开髋部转体冲刺，避免倒退跑绊倒或拉伤。</li>
+            <li><strong>羽毛球 / 攀岩协调</strong>：周五可二选一。羽毛球注意保护跟腱与大腿后侧；攀岩后务必拉伸前臂屈肌与肩袖，以免影响周六传盘手感。</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>飞盘塑形 · 食堂选餐公式</h2>
+          </div>
+          <ul class="bullet-list">
+            <li><strong>蛋白吃够不掉肌</strong>：每天 <code>130–145g</code>（如：早2全蛋+牛奶、午晚各1.5掌心去皮鸡腿/牛肉/鱼虾+豆腐）。</li>
+            <li><strong>碳水循环不长胖</strong>：训练日每顿 1.5–2 拳米饭/面/玉米；周日纯休息主食减半拳。</li>
+            <li><strong>早训不空腹</strong>：早训前 20 分钟吃 1 根香蕉或 1 片面包，练后 45 分钟内吃早饭。</li>
+            <li><strong>食堂避坑</strong>：避开糖醋/干煸/油炸裹粉菜，菜太油用开水稍微涮一下。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- TAB 4: 数据与备份 -->
+      <section id="tab-stats" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2>个人核心指标（PR 记录）</h2>
+            <button id="btn-add-pr" class="pill-btn" type="button">+ 更新记录</button>
+          </div>
+          <div class="pr-grid" id="pr-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>指标变化记录</h2>
+            <select id="pr-chart-select" class="compact-select">
+              <option value="squat">深蹲 (kg)</option>
+              <option value="bench">卧推 (kg)</option>
+              <option value="pulldown">高位下拉 (lbs)</option>
+              <option value="sprint100">100m 冲刺 (秒)</option>
+              <option value="run1000">1000m (秒)</option>
+            </select>
+          </div>
+          <div id="pr-chart-container" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>数据备份与迁移</h2>
+          </div>
+          <p class="muted" style="margin-bottom: 12px;">
+            所有训练与睡眠数据均安全保存在你的手机本地浏览器中。建议每周导出一次 JSON 备份防止误清缓存。
+          </p>
+          <div class="btn-row">
+            <button id="btn-export-json" class="btn-primary" type="button">导出 JSON 备份</button>
+            <label class="btn-secondary file-label">
+              导入恢复
+              <input type="file" id="input-import-json" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 浮动组间休息计时器 -->
+    <div class="rest-timer-bar" id="rest-timer-bar">
+      <div class="timer-display">
+        <span class="timer-label">组间休息</span>
+        <strong id="timer-countdown">01:30</strong>
+      </div>
+      <div class="timer-controls">
+        <button type="button" class="timer-preset" data-sec="45">45s</button>
+        <button type="button" class="timer-preset" data-sec="60">60s</button>
+        <button type="button" class="timer-preset" data-sec="90">90s</button>
+        <button type="button" class="timer-preset" data-sec="120">2m</button>
+        <button type="button" id="btn-timer-toggle" class="timer-action">开始</button>
+      </div>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" data-tab="today">
+        <span class="nav-icon">⚡</span>
+        <span class="nav-text">今日</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="sleep">
+        <span class="nav-icon">🌙</span>
+        <span class="nav-text">睡眠</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="plan">
+        <span class="nav-icon">📋</span>
+        <span class="nav-text">课表</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="stats">
+        <span class="nav-icon">📈</span>
+        <span class="nav-text">数据</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- PR 更新弹窗 -->
+  <div id="pr-modal" class="modal hidden">
+    <div class="modal-backdrop" id="pr-modal-close"></div>
+    <div class="modal-sheet">
+      <h3>更新体能 / 力量 PR</h3>
+      <label class="field">
+        <span>选择项目</span>
+        <select id="modal-pr-key">
+          <option value="squat">深蹲做组/极限 (kg)</option>
+          <option value="bench">卧推做组/极限 (kg)</option>
+          <option value="pulldown">高位下拉 (lbs)</option>
+          <option value="sprint100">100m 冲刺 (秒)</option>
+          <option value="run1000">1000m 跑 (秒，如210=3分30)</option>
+          <option value="weight">体重 (kg)</option>
+        </select>
+      </label>
+      <label class="field" style="margin-top: 10px;">
+        <span>新数值</span>
+        <input type="number" step="0.1" id="modal-pr-value" placeholder="例如 65 或 13.2" />
+      </label>
+      <label class="field" style="margin-top: 10px;">
+        <span>备注（如 6次×3组）</span>
+        <input type="text" id="modal-pr-note" placeholder="可选" />
+      </label>
+      <div class="btn-row" style="margin-top: 14px;">
+        <button type="button" id="modal-pr-cancel" class="btn-secondary">取消</button>
+        <button type="button" id="modal-pr-save" class="btn-primary">保存 PR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./data/plan-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
